@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="pt-BR">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loja de Salgados e Doces</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+    }
+
+    #app-wrapper {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .custom-font {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .gradient-header {
+      background: linear-gradient(135deg, #FF6B6B 0%, #FFD93D 100%);
+    }
+
+    .tab-button {
+      transition: all 0.3s ease;
+      border-bottom: 3px solid transparent;
+    }
+
+    .tab-button.active {
+      border-bottom-color: #FF6B6B;
+      color: #FF6B6B;
+      font-weight: 600;
+    }
+
+    .product-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .badge {
+      display: inline-block;
+      background: #FFD93D;
+      color: #333;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .price-tag {
+      color: #FF6B6B;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .btn-add {
+      background: linear-gradient(135deg, #FF6B6B 0%, #FF8E8E 100%);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn-add:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+    }
+
+    .cart-badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #FF6B6B;
+      color: white;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #4CAF50;
+      color: white;
+      padding: 16px 24px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      z-index: 2000;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: #f5f5f5;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quantity-btn {
+      background: #FFD93D;
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+
+    .quantity-btn:hover {
+      background: #FFC500;
+    }
+
+    .quantity-display {
+      min-width: 30px;
+      text-align: center;
+      font-weight: 600;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="bg-gray-50 custom-font">
+  <div id="app-wrapper"><!-- Header -->
+   <header class="gradient-header text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-6">
+     <div class="flex justify-between items-center">
+      <div>
+       <h1 id="store-name" class="text-3xl font-bold">🍪 Salgados &amp; Doces Delícia</h1>
+       <div class="flex gap-6 mt-2 text-sm">
+        <div id="phone-display" class="flex items-center gap-2"><i data-lucide="phone" style="width: 16px; height: 16px;"></i> <span>(11) 98765-4321</span>
+        </div>
+        <div id="email-display" class="flex items-center gap-2"><i data-lucide="mail" style="width: 16px; height: 16px;"></i> <span>contato@loja.com</span>
+        </div>
+       </div>
+      </div>
+      <div class="relative"><button id="cart-btn" class="bg-white text-gray-800 px-4 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-gray-100 transition"> <i data-lucide="shopping-cart" style="width: 20px; height: 20px;"></i> <span id="cart-count">0</span> <span id="cart-badge-mobile" class="cart-badge" style="display: none;">0</span> </button>
+      </div>
+     </div>
+    </div>
+   </header><!-- Navigation Tabs -->
+   <nav class="bg-white border-b-2 border-gray-200 sticky top-0 z-100">
+    <div class="max-w-6xl mx-auto px-4">
+     <div class="flex gap-8"><button class="tab-button active py-4 px-2 text-lg font-semibold transition" data-tab="combos"> <i data-lucide="package" style="width: 20px; height: 20px; display: inline; margin-right: 8px; vertical-align: middle;"></i> Combos </button> <button class="tab-button py-4 px-2 text-lg font-semibold transition" data-tab="salgados"> <i data-lucide="utensils" style="width: 20px; height: 20px; display: inline; margin-right: 8px; vertical-align: middle;"></i> Salgados </button> <button class="tab-button py-4 px-2 text-lg font-semibold transition" data-tab="doces"> <i data-lucide="cake" style="width: 20px; height: 20px; display: inline; margin-right: 8px; vertical-align: middle;"></i> Doces </button> <button class="tab-button py-4 px-2 text-lg font-semibold transition" data-tab="bebidas"> <i data-lucide="wine" style="width: 20px; height: 20px; display: inline; margin-right: 8px; vertical-align: middle;"></i> Bebidas </button>
+     </div>
+    </div>
+   </nav><!-- Content Area -->
+   <main class="flex-1 overflow-y-auto">
+    <div class="max-w-6xl mx-auto px-4 py-8"><!-- COMBOS TAB -->
+     <section id="combos" class="tab-content">
+      <h2 class="text-2xl font-bold mb-6 text-gray-800">🎉 Nossos Combos Especiais</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"><!-- Combo 1 -->
+       <div class="product-card bg-white shadow-md border-l-4 border-orange-400">
+        <div class="p-6">
+         <div class="badge mb-3">
+          Combo 1
+         </div>
+         <h3 class="text-lg font-bold text-gray-800 mb-3">Combo Iniciante</h3>
+         <ul class="text-sm text-gray-600 space-y-2 mb-4">
+          <li>✓ 10 salgados mistos</li>
+          <li>✓ 4 docinhos</li>
+          <li>✓ Lata de refri/água</li>
+          <li>✓ Com ou sem gás</li>
+         </ul>
+         <div class="price-tag mb-4">
+          R$ 16,99
+         </div><button class="btn-add w-full add-to-cart" data-id="combo1" data-name="Combo Iniciante" data-price="16.99"> <i data-lucide="plus" style="width: 16px; height: 16px; display: inline; margin-right: 4px;"></i> Adicionar </button>
+        </div>
+       </div><!-- Combo 2 -->
+       <div class="product-card bg-white shadow-md border-l-4 border-yellow-400">
+        <div class="p-6">
+         <div class="badge mb-3">
+          Combo 2
+         </div>
+         <h3 class="text-lg font-bold text-gray-800 mb-3">Combo Médio</h3>
+         <ul class="text-sm text-gray-600 space-y-2 mb-4">
+          <li>✓ 25 salgados mistos</li>
+          <li>✓ 10 docinhos</li>
+          <li>✓ Garrafa refri 600ml</li>
+         </ul>
+         <div class="price-tag mb-4">
+          R$ 39,99
+         </div><button class="btn-add w-full add-to-cart" data-id="combo2" data-name="Combo Médio" data-price="39.99"> <i data-lucide="plus" style="width: 16px; height: 16px; display: inline; margin-right: 4px;"></i> Adicionar </button>
+        </div>
+       </div><!-- Combo 3 -->
+       <div class="product-card bg-white shadow-md border-l-4 border-red-400">
+        <div class="p-6">
+         <div class="badge mb-3">
+          Combo 3
+         </div>
+         <h3 class="text-lg font-bold text-gray-800 mb-3">Combo Grande</h3>
+         <ul class="text-sm text-gray-600 space-y-2 mb-4">
+          <li>✓ 50 salgados mistos</li>
+          <li>✓ 25 docinhos</li>
+          <li>✓ Garrafa refri 1L</li>
+         </ul>
+         <div class="price-tag mb-4">
+          R$ 85,99
+         </div><button class="btn-add w-full add-to-cart" data-id="combo3" data-name="Combo Grande" data-price="85.99"> <i data-lucide="plus" style="width: 16px; height: 16px; display: inline; margin-right: 4px;"></i> Adicionar </button>
+        </div>
+       </div><!-- Combo 4 -->
+       <div class="product-card bg-white shadow-md border-l-4 border-pink-400">
+        <div class="p-6">
+         <div class="badge mb-3">
+          Combo 4
+         </div>
+         <h3 class="text-lg font-bold text-gray-800 mb-3">Combo Premium</h3>
+         <ul class="text-sm text-gray-600 space-y-2 mb-4">
+          <li>✓ 100 salgados mistos</li>
+          <li>✓ 50 docinhos</li>
+          <li>✓ Garrafa refri 2L</li>
+         </ul>
+         <div class="price-tag mb-4">
+          R$ 174,99
+         </div><button class="btn-add w-full add-to-cart" data-id="combo4" data-name="Combo Premium" data-price="174.99"> <i data-lucide="plus" style="width: 16px; height: 16px; display: inline; margin-right: 4px;"></i> Adicionar </button>
+        </div>
+       </div>
+      </div>
+     </section><!-- SALGADOS TAB -->
+     <section id="salgados" class="tab-content hidden">
+      <h2 class="text-2xl font-bold mb-6 text-gray-800">🥐 Salgados Deliciosos</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+       <div class="product-card bg-white shadow-md">
+        <div class="p-6">
+         <h3 class="text-lg font-bold text-gray-800 mb-2">Coxinha</h3>
+         <p class="text-sm text-gray-600 mb-4">Crocante e saborosa</p>
+         <div class="flex justify-between items-center"><span class="price-tag">R$ 1,00</span> <button class="btn-add add-to-cart" data-id="coxinha" data-name="Coxinha" data-price="1.00"> <i data-lucide="plus" style="width: 16px; height: 16px;"></i> </button>
+         </div>
+        </div>
+       </div>
+       <div class="product-card bg-white shadow-md">
+        <div class="p-6">
+         <h3 class="text-lg font-bold text-gray-800 mb-2">Bolhinha de Queijo</h3>
+         <p class="text-sm text-gray-600 mb-4">Queijo derretido</p>
+         <div class="flex justify-between items-center"><span class="price-tag">R$ 1,00</span> <button class="btn-add add-to-cart" data-id="bolinha" data-name="Bolhinha de Queijo" data-price="1.00"> <i data-lucide="plus" style="width: 16px; height: 16px;"></i> </button>
+         </div>
+        </div>
+       </div>
+       <div class="product-card bg-white shadow-md">
+        <div class="p-6">
+         <h3 class="text-lg font-bold text-gray-800 mb-2">Enroladinho de Vina</h3>
+         <p class="text-sm text-gray-600 mb-4">Crocante e seco</p>
+         <div class="flex justify-between items-center"><span class="price-tag">R$ 1,00</span> <button class="btn-add add-to-cart" data-id="enroladinho" data-name="Enroladinho de Vina" data-price="1.00"> <i data-lucide="plus" style="width: 16px; height: 16px;"></i> </button>
+         </div>
+        </div>
+       </div>
+       <div class="product-card bg-white shadow-md">
+        <div class="p-6">
+         <h3 class="text-lg font-bold text-gray-800 mb-2">Kibe</h3>
+         <p class="text-sm text-gray-600 mb-4">Recheado e temperado</p>
+         <div class="flex justify-between items-center"><span class="price-tag">R$ 1,00</span> <button class="btn-add add-to-cart" data-id="kibe" data-name="Kibe" data-price="1.00"> <i data-lucide="plus" style="width: 16px; height: 16px;"></i> </button>
+         </div>
+        </div>
+       </div>
+       <div class="product-card bg-white shadow-md">
+        <div class="p-6">
+         <h3 class="text-lg font-bold text-gray-800 mb-2">Risoles de Queijo</h3>
+         <p class="text-sm text-gray-600 mb-4">Presunto e carne</p>
+         <div class="flex justify-between items-center"><span class="price-tag">R$ 1,00</span> <button class="btn-add add-to-cart" data-id="risoles" data-name="Risoles de Queijo" data-price="1.00"> <i data-lucide="plus" style="width: 16px; height: 16px;"></i> </button>
+         </div>
+        </div>
+       </div>
+       <div class="product-card bg-white shadow-md">
+        <div class="p-6">
+         <h3 class="text-lg font-bold text-gray-800 mb-2">Esfiha Assada</h3>
+         <p class="text-sm text-gray-600 mb-4">Frango e carne</p>
+         <div class="flex justify-between items-center"><span class="price-tag">R$ 1,00</span> <button class="btn-add add-to-cart" data-id="esfiha" data-name="Esfiha Assada" data-price="1.00"> <i data-lucide="plus" style="width: 16px; height: 16px;"></i> </button>
+         </div>
+        </div>
+       </div>
+      </div>
+     </section><!-- DOCES TAB -->
+     <section id="doces" class="tab-content hidden">
+      <h2 class="text-2xl font-bold mb-6 text-gray-800">🍰 Doces Irresistíveis</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+       <div class="product-card bg-white shadow-md">
+        <div class="p-6">
+         <h3 class="text-lg font-bold text-gray-800 mb-2">Brigadeiro</h3>
+         <p class="text-sm text-gray-600 mb-4">Clássico e delicioso</p>
+         <div class="flex justify-between items-center"><span class="price-tag">R$ 1,50</span> <button class="btn-add add-to-cart" data-id="brigadeiro" data-name="Brigadeiro" data-price="1.50"> <i data-lucide="plus" style="width: 16px; height: 16px;"></i> </button>
+         </div>
+        </div>
+       </div>
+       <div class="product-card bg-white shadow-md">
+        <div class="p-6">
+         <h3 class="text-lg font-bold text-gray-800 mb-2">2 Amores</h3>
+         <p class="text-sm text-gray-600 mb-4">Chocolate e branco</p>
+         <div class="flex justify-between items-center"><span class="price-tag">R$ 1,50</span> <button class="btn-add add-to-cart" data-id="doiamores" data-name="2 Amores" data-price="1.50"> <i data-lucide="plus" style="width: 16px; height: 16px;"></i> </button>
+         </div>
+        </div>
+       </div>
+       <div class="product-card bg-white shadow-md">
+        <div class="p-6">
+         <h3 class="text-lg font-bold text-gray-800 mb-2">Beijinho</h3>
+         <p class="text-sm text-gray-600 mb-4">Coco e leite condensado</p>
+         <div class="flex justify-between items-center"><span class="price-tag">R$ 1,50</span> <button class="btn-add add-to-cart" data-id="beijinho" data-name="Beijinho" data-price="1.50"> <i data-lucide="plus" style="width: 16px; height: 16px;"></i> </button>
+         </div>
+        </div>
+       </div>
+       <div class="product-card bg-white shadow-md">
+        <div class="p-6">
+         <h3 class="text-lg font-bold text-gray-800 mb-2">Brownie</h3>
+         <p class="text-sm text-gray-600 mb-4">Chocolate intenso</p>
+         <div class="flex justify-between items-center"><span class="price-tag">R$ 3,50</span> <button class="btn-add add-to-cart" data-id="brownie" data-name="Brownie" data-price="3.50"> <i data-lucide="plus" style="width: 16px; height: 16px;"></i> </button>
+         </div>
+        </div>
+       </div>
+       <div class="product-card bg-white shadow-md">
+        <div class="p-6">
+         <h3 class="text-lg font-bold text-gray-800 mb-2">Bolo de Cenoura</h3>
+         <p class="text-sm text-gray-600 mb-4">Fatia - Cobertura de chocolate</p>
+         <div class="flex justify-between items-center"><span class="price-tag">R$ 5,00</span> <button class="btn-add add-to-cart" data-id="bolocenoura" data-name="Bolo de Cenoura" data-price="5.00"> <i data-lucide="plus" style="width: 16px; height: 16px;"></i> </button>
+         </div>
+        </div>
+       </div>
+       <div class="product-card bg-white shadow-md">
+        <div class="p-6">
+         <h3 class="text-lg font-bold text-gray-800 mb-2">Bolo de Chocolate</h3>
+         <p class="text-sm text-gray-600 mb-4">Fatia - Chocolate belga</p>
+         <div class="flex justify-between items-center"><span class="price-tag">R$ 5,00</span> <button class="btn-add add-to-cart" data-id="bolochocolate" data-name="Bolo de Chocolate" data-price="5.00"> <i data-lucide="plus" style="width: 16px; height: 16px;"></i> </button>
+         </div>
+        </div>
+       </div>
+       <div class="product-card bg-white shadow-md">
+        <div class="p-6">
+         <h3 class="text-lg font-bold text-gray-800 mb-2">Bolo de Fubá</h3>
+         <p class="text-sm text-gray-600 mb-4">Fatia - Milho fresco</p>
+         <div class="flex justify-between items-center"><span class="price-tag">R$ 5,00</span> <button class="btn-add add-to-cart" data-id="bolofuba" data-name="Bolo de Fubá" data-price="5.00"> <i data-lucide="plus" style="width: 16px; height: 16px;"></i> </button>
+         </div>
+        </div>
+       </div>
+      </div>
+     </section><!-- BEBIDAS TAB -->
+     <section id="bebidas" class="tab-content hidden">
+      <h2 class="text-2xl font-bold mb-6 text-gray-800">🥤 Bebidas Refrescantes</h2>
+      <div class="mb-8">
+       <h3 class="text-xl font-bold text-gray-700 mb-4">💧 Águas</h3>
+       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="product-card bg-white shadow-md">
+         <div class="p-6">
+          <h4 class="text-lg font-bold text-gray-800 mb-2">Água com Gás</h4>
+          <div class="flex justify-between items-center"><span class="price-tag">R$ 1,99</span> <button class="btn-add add-to-cart" data-id="aguas" data-name="Água com Gás" data-price="1.99"> <i data-lucide="plus" style="width: 16px; height: 16px;"></i> </button>
+          </div>
+         </div>
+        </div>
+        <div class="product-card bg-white shadow-md">
+         <div class="p-6">
+          <h4 class="text-lg font-bold text-gray-800 mb-2">Água sem Gás</h4>
+          <div class="flex justify-between items-center"><span class="price-tag">R$ 1,99</span> <button class="btn-add add-to-cart" data-id="aguasemgas" data-name="Água sem Gás" data-price="1.99"> <i data-lucide="plus" style="width: 16px; height: 16px;"></i> </button>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="mb-8">
+       <h3 class="text-xl font-bold text-gray-700 mb-4">🍊 Sucos Naturais</h3>
+       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
+        <div class="product-card bg-white shadow-md">
+         <div class="p-6">
+          <h4 class="text-lg font-bold text-gray-800 mb-2">Suco de Laranja</h4>
+          <div class="space-y-2 mb-4">
+           <div class="flex justify-between"><span class="text-sm text-gray-600">Copo 500ml</span> <span class="price-tag">R$ 5,99</span>
+           </div>
+           <div class="flex justify-between"><span class="text-sm text-gray-600">Jarra 1L</span> <span class="price-tag">R$ 9,99</span>
+           </div>
+          </div>
+          <div class="flex gap-2"><button class="btn-add flex-1 add-to-cart" data-id="sucolaranjacoppo" data-name="Suco de Laranja - 500ml" data-price="5.99">500ml</button> <button class="btn-add flex-1 add-to-cart" data-id="sucolanjarra" data-name="Suco de Laranja - 1L" data-price="9.99">1L</button>
+          </div>
+         </div>
+        </div>
+        <div class="product-card bg-white shadow-md">
+         <div class="p-6">
+          <h4 class="text-lg font-bold text-gray-800 mb-2">Suco de Maracujá</h4>
+          <div class="space-y-2 mb-4">
+           <div class="flex justify-between"><span class="text-sm text-gray-600">Copo 500ml</span> <span class="price-tag">R$ 5,99</span>
+           </div>
+           <div class="flex justify-between"><span class="text-sm text-gray-600">Jarra 1L</span> <span class="price-tag">R$ 9,99</span>
+           </div>
+          </div>
+          <div class="flex gap-2"><button class="btn-add flex-1 add-to-cart" data-id="sucomar" data-name="Suco de Maracujá - 500ml" data-price="5.99">500ml</button> <button class="btn-add flex-1 add-to-cart" data-id="sucomarjarra" data-name="Suco de Maracujá - 1L" data-price="9.99">1L</button>
+          </div>
+         </div>
+        </div>
+        <div class="product-card bg-white shadow-md">
+         <div class="p-6">
+          <h4 class="text-lg font-bold text-gray-800 mb-2">Suco de Limão</h4>
+          <div class="space-y-2 mb-4">
+           <div class="flex justify-between"><span class="text-sm text-gray-600">Copo 500ml</span> <span class="price-tag">R$ 5,99</span>
+           </div>
+           <div class="flex justify-between"><span class="text-sm text-gray-600">Jarra 1L</span> <span class="price-tag">R$ 9,99</span>
+           </div>
+          </div>
+          <div class="flex gap-2"><button class="btn-add flex-1 add-to-cart" data-id="sucol" data-name="Suco de Limão - 500ml" data-price="5.99">500ml</button> <button class="btn-add flex-1 add-to-cart" data-id="sucoljarra" data-name="Suco de Limão - 1L" data-price="9.99">1L</button>
+          </div>
+         </div>
+        </div>
+        <div class="product-card bg-white shadow-md">
+         <div class="p-6">
+          <h4 class="text-lg font-bold text-gray-800 mb-2">Suco Abacaxi c/ Hortelã</h4>
+          <div class="space-y-2 mb-4">
+           <div class="flex justify-between"><span class="text-sm text-gray-600">Copo 500ml</span> <span class="price-tag">R$ 5,99</span>
+           </div>
+           <div class="flex justify-between"><span class="text-sm text-gray-600">Jarra 1L</span> <span class="price-tag">R$ 9,99</span>
+           </div>
+          </div>
+          <div class="flex gap-2"><button class="btn-add flex-1 add-to-cart" data-id="sucoaba" data-name="Suco Abacaxi c/ Hortelã - 500ml" data-price="5.99">500ml</button> <button class="btn-add flex-1 add-to-cart" data-id="sucoabajarra" data-name="Suco Abacaxi c/ Hortelã - 1L" data-price="9.99">1L</button>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+      <div>
+       <h3 class="text-xl font-bold text-gray-700 mb-4">🥃 Refrigerantes</h3>
+       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
+        <div class="product-card bg-white shadow-md">
+         <div class="p-6">
+          <h4 class="text-lg font-bold text-gray-800 mb-2">Coca-Cola</h4>
+          <div class="space-y-2 mb-4 text-sm">
+           <div class="flex justify-between"><span>Lata</span> <span class="price-tag">R$ 3,50</span>
+           </div>
+           <div class="flex justify-between"><span>Garrafa 600ml</span> <span class="price-tag">R$ 5,99</span>
+           </div>
+           <div class="flex justify-between"><span>Garrafa 1L</span> <span class="price-tag">R$ 9,99</span>
+           </div>
+           <div class="flex justify-between"><span>Garrafa 2L</span> <span class="price-tag">R$ 14,99</span>
+           </div>
+          </div>
+          <div class="flex gap-2 flex-wrap"><button class="btn-add add-to-cart text-sm px-2 py-1" data-id="coca-lata" data-name="Coca-Cola - Lata" data-price="3.50">Lata</button> <button class="btn-add add-to-cart text-sm px-2 py-1" data-id="coca600" data-name="Coca-Cola - 600ml" data-price="5.99">600ml</button> <button class="btn-add add-to-cart text-sm px-2 py-1" data-id="coca1l" data-name="Coca-Cola - 1L" data-price="9.99">1L</button> <button class="btn-add add-to-cart text-sm px-2 py-1" data-id="coca2l" data-name="Coca-Cola - 2L" data-price="14.99">2L</button>
+          </div>
+         </div>
+        </div>
+        <div class="product-card bg-white shadow-md">
+         <div class="p-6">
+          <h4 class="text-lg font-bold text-gray-800 mb-2">Guaraná</h4>
+          <div class="space-y-2 mb-4 text-sm">
+           <div class="flex justify-between"><span>Lata</span> <span class="price-tag">R$ 3,50</span>
+           </div>
+           <div class="flex justify-between"><span>Garrafa 600ml</span> <span class="price-tag">R$ 5,99</span>
+           </div>
+           <div class="flex justify-between"><span>Garrafa 1L</span> <span class="price-tag">R$ 9,99</span>
+           </div>
+           <div class="flex justify-between"><span>Garrafa 2L</span> <span class="price-tag">R$ 14,99</span>
+           </div>
+          </div>
+          <div class="flex gap-2 flex-wrap"><button class="btn-add add-to-cart text-sm px-2 py-1" data-id="guar-lata" data-name="Guaraná - Lata" data-price="3.50">Lata</button> <button class="btn-add add-to-cart text-sm px-2 py-1" data-id="guar600" data-name="Guaraná - 600ml" data-price="5.99">600ml</button> <button class="btn-add add-to-cart text-sm px-2 py-1" data-id="guar1l" data-name="Guaraná - 1L" data-price="9.99">1L</button> <button class="btn-add add-to-cart text-sm px-2 py-1" data-id="guar2l" data-name="Guaraná - 2L" data-price="14.99">2L</button>
+          </div>
+         </div>
+        </div>
+        <div class="product-card bg-white shadow-md">
+         <div class="p-6">
+          <h4 class="text-lg font-bold text-gray-800 mb-2">Fanta Laranja</h4>
+          <div class="space-y-2 mb-4 text-sm">
+           <div class="flex justify-between"><span>Lata</span> <span class="price-tag">R$ 3,50</span>
+           </div>
+           <div class="flex justify-between"><span>Garrafa 600ml</span> <span class="price-tag">R$ 5,99</span>
+           </div>
+           <div class="flex justify-between"><span>Garrafa 1L</span> <span class="price-tag">R$ 9,99</span>
+           </div>
+           <div class="flex justify-between"><span>Garrafa 2L</span> <span class="price-tag">R$ 14,99</span>
+           </div>
+          </div>
+          <div class="flex gap-2 flex-wrap"><button class="btn-add add-to-cart text-sm px-2 py-1" data-id="fantal-lata" data-name="Fanta Laranja - Lata" data-price="3.50">Lata</button> <button class="btn-add add-to-cart text-sm px-2 py-1" data-id="fantal600" data-name="Fanta Laranja - 600ml" data-price="5.99">600ml</button> <button class="btn-add add-to-cart text-sm px-2 py-1" data-id="fantal1l" data-name="Fanta Laranja - 1L" data-price="9.99">1L</button> <button class="btn-add add-to-cart text-sm px-2 py-1" data-id="fantal2l" data-name="Fanta Laranja - 2L" data-price="14.99">2L</button>
+          </div>
+         </div>
+        </div>
+        <div class="product-card bg-white shadow-md">
+         <div class="p-6">
+          <h4 class="text-lg font-bold text-gray-800 mb-2">Fanta Uva</h4>
+          <div class="space-y-2 mb-4 text-sm">
+           <div class="flex justify-between"><span>Lata</span> <span class="price-tag">R$ 3,50</span>
+           </div>
+           <div class="flex justify-between"><span>Garrafa 600ml</span> <span class="price-tag">R$ 5,99</span>
+           </div>
+           <div class="flex justify-between"><span>Garrafa 1L</span> <span class="price-tag">R$ 9,99</span>
+           </div>
+           <div class="flex justify-between"><span>Garrafa 2L</span> <span class="price-tag">R$ 14,99</span>
+           </div>
+          </div>
+          <div class="flex gap-2 flex-wrap"><button class="btn-add add-to-cart text-sm px-2 py-1" data-id="fantu-lata" data-name="Fanta Uva - Lata" data-price="3.50">Lata</button> <button class="btn-add add-to-cart text-sm px-2 py-1" data-id="fantu600" data-name="Fanta Uva - 600ml" data-price="5.99">600ml</button> <button class="btn-add add-to-cart text-sm px-2 py-1" data-id="fantu1l" data-name="Fanta Uva - 1L" data-price="9.99">1L</button> <button class="btn-add add-to-cart text-sm px-2 py-1" data-id="fantu2l" data-name="Fanta Uva - 2L" data-price="14.99">2L</button>
+          </div>
+         </div>
+        </div>
+        <div class="product-card bg-white shadow-md">
+         <div class="p-6">
+          <h4 class="text-lg font-bold text-gray-800 mb-2">Sprite</h4>
+          <div class="space-y-2 mb-4 text-sm">
+           <div class="flex justify-between"><span>Lata</span> <span class="price-tag">R$ 3,50</span>
+           </div>
+           <div class="flex justify-between"><span>Garrafa 600ml</span> <span class="price-tag">R$ 5,99</span>
+           </div>
+           <div class="flex justify-between"><span>Garrafa 1L</span> <span class="price-tag">R$ 9,99</span>
+           </div>
+           <div class="flex justify-between"><span>Garrafa 2L</span> <span class="price-tag">R$ 14,99</span>
+           </div>
+          </div>
+          <div class="flex gap-2 flex-wrap"><button class="btn-add add-to-cart text-sm px-2 py-1" data-id="sprite-lata" data-name="Sprite - Lata" data-price="3.50">Lata</button> <button class="btn-add add-to-cart text-sm px-2 py-1" data-id="sprite600" data-name="Sprite - 600ml" data-price="5.99">600ml</button> <button class="btn-add add-to-cart text-sm px-2 py-1" data-id="sprite1l" data-name="Sprite - 1L" data-price="9.99">1L</button> <button class="btn-add add-to-cart text-sm px-2 py-1" data-id="sprite2l" data-name="Sprite - 2L" data-price="14.99">2L</button>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </section>
+    </div>
+   </main><!-- Cart Modal -->
+   <div id="cart-modal" class="modal-overlay">
+    <div class="modal-content">
+     <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold text-gray-800">🛒 Seu Carrinho</h2><button id="close-modal" class="text-gray-500 hover:text-gray-700 text-2xl"> <i data-lucide="x" style="width: 24px; height: 24px;"></i> </button>
+     </div>
+     <div id="cart-items" class="mb-6">
+      <p class="text-gray-500 text-center py-8">Seu carrinho está vazio</p>
+     </div>
+     <div class="border-t-2 border-gray-200 pt-4">
+      <div class="flex justify-between items-center mb-4"><span class="text-lg font-bold text-gray-800">Total:</span> <span id="cart-total" class="text-2xl font-bold text-orange-600">R$ 0,00</span>
+      </div><button id="checkout-btn" class="w-full bg-gradient-to-r from-green-500 to-green-600 text-white py-3 rounded-lg font-bold text-lg hover:shadow-lg transition disabled:opacity-50 disabled:cursor-not-allowed"> Finalizar Compra </button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Initialize Element SDK
+    const defaultConfig = {
+      store_name: "🍪 Salgados & Doces Delícia",
+      phone: "(11) 98765-4321",
+      email: "contato@loja.com"
+    };
+
+    let config = { ...defaultConfig };
+
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (newConfig) => {
+        config = newConfig;
+        updateStoreInfo();
+      },
+      mapToCapabilities: (cfg) => ({
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      }),
+      mapToEditPanelValues: (cfg) => new Map([
+        ["store_name", cfg.store_name || defaultConfig.store_name],
+        ["phone", cfg.phone || defaultConfig.phone],
+        ["email", cfg.email || defaultConfig.email]
+      ])
+    });
+
+    function updateStoreInfo() {
+      document.getElementById("store-name").textContent = config.store_name;
+      document.getElementById("phone-display").innerHTML = `<i data-lucide="phone" style="width: 16px; height: 16px;"></i><span>${config.phone}</span>`;
+      document.getElementById("email-display").innerHTML = `<i data-lucide="mail" style="width: 16px; height: 16px;"></i><span>${config.email}</span>`;
+      lucide.createIcons();
+    }
+
+    // Cart management
+    let cart = [];
+
+    function addToCart(id, name, price) {
+      const existingItem = cart.find(item => item.id === id);
+      
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({
+          id,
+          name,
+          price: parseFloat(price),
+          quantity: 1
+        });
+      }
+
+      updateCart();
+      showToast(`${name} adicionado ao carrinho!`);
+    }
+
+    function updateQuantity(id, change) {
+      const item = cart.find(item => item.id === id);
+      if (item) {
+        item.quantity += change;
+        if (item.quantity <= 0) {
+          cart = cart.filter(item => item.id !== id);
+        }
+        updateCart();
+      }
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(item => item.id !== id);
+      updateCart();
+    }
+
+    function updateCart() {
+      const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+      document.getElementById("cart-count").textContent = cartCount;
+
+      const cartItemsContainer = document.getElementById("cart-items");
+      
+      if (cart.length === 0) {
+        cartItemsContainer.innerHTML = '<p class="text-gray-500 text-center py-8">Seu carrinho está vazio</p>';
+      } else {
+        cartItemsContainer.innerHTML = cart.map(item => `
+          <div class="cart-item">
+            <div class="flex-1">
+              <p class="font-semibold text-gray-800">${item.name}</p>
+              <p class="text-sm text-gray-600">R$ ${item.price.toFixed(2)}</p>
+            </div>
+            <div class="quantity-control">
+              <button class="quantity-btn" onclick="updateQuantity('${item.id}', -1)">−</button>
+              <span class="quantity-display">${item.quantity}</span>
+              <button class="quantity-btn" onclick="updateQuantity('${item.id}', 1)">+</button>
+            </div>
+            <button class="ml-4 text-red-500 hover:text-red-700" onclick="removeFromCart('${item.id}')">
+              <i data-lucide="trash-2" style="width: 18px; height: 18px;"></i>
+            </button>
+          </div>
+        `).join('');
+      }
+
+      const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      document.getElementById("cart-total").textContent = `R$ ${total.toFixed(2)}`;
+      document.getElementById("checkout-btn").disabled = cart.length === 0;
+
+      lucide.createIcons();
+    }
+
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+        toast.remove();
+      }, 2000);
+    }
+
+    // Tab navigation
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    tabButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const tabName = button.getAttribute('data-tab');
+
+        tabButtons.forEach(btn => btn.classList.remove('active'));
+        tabContents.forEach(content => content.classList.add('hidden'));
+
+        button.classList.add('active');
+        document.getElementById(tabName).classList.remove('hidden');
+      });
+    });
+
+    // Add to cart buttons
+    document.querySelectorAll('.add-to-cart').forEach(button => {
+      button.addEventListener('click', (e) => {
+        const id = button.getAttribute('data-id');
+        const name = button.getAttribute('data-name');
+        const price = button.getAttribute('data-price');
+        addToCart(id, name, price);
+      });
+    });
+
+    // Cart modal
+    const cartBtn = document.getElementById('cart-btn');
+    const cartModal = document.getElementById('cart-modal');
+    const closeModal = document.getElementById('close-modal');
+    const checkoutBtn = document.getElementById('checkout-btn');
+
+    cartBtn.addEventListener('click', () => {
+      cartModal.classList.add('active');
+    });
+
+    closeModal.addEventListener('click', () => {
+      cartModal.classList.remove('active');
+    });
+
+    cartModal.addEventListener('click', (e) => {
+      if (e.target === cartModal) {
+        cartModal.classList.remove('active');
+      }
+    });
+
+    checkoutBtn.addEventListener('click', () => {
+      const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const itemsList = cart.map(item => `${item.name} (${item.quantity}x)`).join(', ');
+      
+      showToast('Pedido realizado com sucesso! 🎉');
+      cartModal.classList.remove('active');
+      cart = [];
+      updateCart();
+    });
+
+    // Initialize icons
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9edafe5b24bc5448',t:'MTc3NjQyNDMzNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
